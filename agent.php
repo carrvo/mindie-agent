@@ -324,9 +324,18 @@ function authenticate(string $idp_request): array
     return $result;
 }
 
-function setup()
+/*
+ * The parameters override the global auto-detection
+ */
+function setup(?string $agent_issuer = NULL, ?string $agent_url = NULL)
 {
     global $issuer, $app_url;
+    if ($agent_issuer !== NULL) {
+        $issuer = $agent_issuer;
+    }
+    if ($agent_url !== NULL) {
+        $app_url = $agent_url;
+    }
     $pdo = connectToDatabase();
 
     // checking single user
