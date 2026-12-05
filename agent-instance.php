@@ -45,7 +45,7 @@ if ($method === 'POST') {
         $idp_request = login($login_page, $login_field);
         # Recommended - some logins will have intermediate redirects,
         # use this to follow them until they point to the app
-        $idp_request = followRedirectsToApp($idp_request)
+        $idp_request = followRedirectsToApp($idp_request);
         # Required - authenticate the login redirect. This will need to point to your IDP component.
         $auth = authenticate($idp_request);
         # Optional - request the desired resource.
