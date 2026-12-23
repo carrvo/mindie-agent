@@ -321,6 +321,7 @@ function authenticate(string $idp_request): array
     $result = array(
         'service' => $client_meta,
         'state' => $state,
+        'request' => $final_redir,
         'redirect' => $complete_redirect,
     );
     $result = array_merge($result, $parameters);
