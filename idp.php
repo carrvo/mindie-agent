@@ -71,7 +71,7 @@ if ($method === 'GET') {
         token_introspection($token, $tokenInfo);
     }
     // check if is POST+authorization request
-    if ($action == 'authorization') {
+    if ($action == 'authorize') {
         $request = get_request();
 
         $info = mockSelfAuth($app_url, $request);
