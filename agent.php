@@ -156,6 +156,7 @@ function login(string $login_page, string $login_field = 'url'): string {
     $curl = initAgentCurl($login_page);
     curl_setopt($curl, CURLOPT_FOLLOWLOCATION, false);
     $body = curl_exec($curl);
+    curl_setopt($curl, CURLOPT_COOKIELIST, 'FLUSH'); // flush the cookies immediately, don't wait for garbage collection
     curl_close($curl);
     $error_code = curl_errno($curl);
     if ($error_code !== 0) {
@@ -201,13 +202,14 @@ function login(string $login_page, string $login_field = 'url'): string {
     }
     curl_setopt($curl, CURLOPT_FOLLOWLOCATION, false);
     $body = curl_exec($curl);
+    curl_setopt($curl, CURLOPT_COOKIELIST, 'FLUSH'); // flush the cookies immediately, don't wait for garbage collection
+    $redirect = curl_getinfo($curl, CURLINFO_REDIRECT_URL);
     curl_close($curl);
     $error_code = curl_errno($curl);
     if ($error_code !== 0) {
         $error = curl_error($curl);
         throw new Exception("Request to `$action` had error `$error_code $error`");
     }
-    $redirect = curl_getinfo($curl, CURLINFO_REDIRECT_URL);
 
     return $redirect;
 }
@@ -219,13 +221,14 @@ function followRedirectsToApp(string $redirect): string {
         $curl = initAgentCurl($redirect);
         curl_setopt($curl, CURLOPT_FOLLOWLOCATION, false);
         $body = curl_exec($curl);
+        curl_setopt($curl, CURLOPT_COOKIELIST, 'FLUSH'); // flush the cookies immediately, don't wait for garbage collection
+        $redirect = curl_getinfo($curl, CURLINFO_REDIRECT_URL);
         curl_close($curl);
         $error_code = curl_errno($curl);
         if ($error_code !== 0) {
             $error = curl_error($curl);
             throw new Exception("Request to `$redirect` had error `$error_code $error`");
         }
-        $redirect = curl_getinfo($curl, CURLINFO_REDIRECT_URL);
         $idp = parse_url($redirect);
     }
 
@@ -301,8 +304,11 @@ function authenticate(string $idp_request): array
     $curl = initAgentCurl($final_redir);
     curl_setopt($curl, CURLOPT_FOLLOWLOCATION, false);
     #curl_setopt($curl, CURLOPT_HEADER, true);
-    curl_setopt($curl, CURLOPT_COOKIELIST, '');
+    #curl_setopt($curl, CURLOPT_COOKIELIST, '');
     $body = curl_exec($curl);
+    curl_setopt($curl, CURLOPT_COOKIELIST, 'FLUSH'); // flush the cookies immediately, don't wait for garbage collection
+    $complete_redirect = curl_getinfo($curl, CURLINFO_REDIRECT_URL);
+    $cookies_raw = curl_getinfo($curl, CURLINFO_COOKIELIST); #parseCookies($body);
     curl_close($curl);
     $error_code = curl_errno($curl);
     if ($error_code !== 0) {
@@ -310,8 +316,6 @@ function authenticate(string $idp_request): array
         #$info = curl_getinfo($curl);
         throw new Exception("Request to `$final_redir` had error `$error_code $error`");
     }
-    $complete_redirect = curl_getinfo($curl, CURLINFO_REDIRECT_URL);
-    $cookies_raw = curl_getinfo($curl, CURLINFO_COOKIELIST); #parseCookies($body);
     $cookies = bakeCookies($cookies_raw);
     
     $result = array(
