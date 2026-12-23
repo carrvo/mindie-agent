@@ -2,7 +2,7 @@
 
 global $issuer, $app_url, $cookie_jar;
 
-require '/usr/src/mindie-idp/selfauth/index.php';
+require_once '/usr/src/mindie-idp/selfauth/index.php';
 
 define('MINTOKEN_CURL_TIMEOUT', (int)getenv('MINTOKEN_CURL_TIMEOUT'));
 
